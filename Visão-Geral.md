@@ -1,1 +1,1 @@
-Welcome to the live-bus-tracking-service wiki!
+O **Live Bus Tracking Service** faz polling em um endpoint de GPS público, coleta dados de localização de ônibus, aplica regras de negócio e notifica clientes em tempo real via WebSocket. Ele foi desenvolvido em **Java 21** com **Spring Boot** e segue as melhores práticas de arquitetura de microserviços.
