@@ -4,7 +4,7 @@ O **Live Bus Tracking Service** é composto pelos seguintes componentes principa
 2. **Data Processor**: Processa os dados recebidos, aplicando regras de negócio.
 3. **WebSocket Server**: Notifica clientes em tempo real sobre as atualizações.
 
-### Diagrama de Arquitetura
+### 1. Diagrama de Arquitetura
 
 ```plaintext
 +-------------------+       +-------------------+       +-------------------+
