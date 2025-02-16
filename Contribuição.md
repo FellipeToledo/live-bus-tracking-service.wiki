@@ -1,0 +1,1 @@
+Contribuições internas são bem-vindas! Siga as diretrizes.
