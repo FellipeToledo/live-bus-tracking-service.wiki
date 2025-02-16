@@ -1,0 +1,1 @@
+O projeto pode ser integrado a pipelines de CI/CD usando ferramentas como GitHub Actions ou Jenkins para automatizar testes, builds e deploys.
