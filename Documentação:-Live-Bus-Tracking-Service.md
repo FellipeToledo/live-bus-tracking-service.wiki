@@ -26,6 +26,7 @@ O objetivo é fornecer dados de localização de ônibus em tempo real para sist
 
 2. Estrutura de Pastas:
 
+```bash
  live-bus-tracking-service/
 ├── src/
 │   ├── main/
@@ -43,20 +44,16 @@ O objetivo é fornecer dados de localização de ônibus em tempo real para sist
 │   └── test/                                    # Testes unitários e de integração
 ├── pom.xml                                      # Configuração do Maven
 └── README.md                                    # Documentação do projeto
+```
 
-Passo 3: Implementação do Polling
-Classe GpsPollingService:
-
-Responsável por fazer polling no endpoint de GPS.
-
-Usa o RestTemplate para fazer requisições HTTP.
-
-Aplica regras de negócio, como filtragem de dados e conversão de tipos.
+### Passo 3: Implementação do Polling
+1. Classe GpsPollingService:
+* Responsável por fazer polling no endpoint de GPS.
+* Usa o RestTemplate para fazer requisições HTTP.
+* Aplica regras de negócio, como filtragem de dados e conversão de tipos.
 
 Código Inicial:
-
-java
-Copy
+```java
 @Service
 public class GpsPollingService {
 
@@ -83,15 +80,15 @@ public class GpsPollingService {
         // Aplicar regras de negócio e notificar clientes
     }
 }
-Passo 4: Implementação do WebSocket
-Classe GpsWebSocketHandler:
+```
 
-Responsável por gerenciar conexões WebSocket e enviar dados para os clientes.
+### Passo 4: Implementação do WebSocket
+1. Classe GpsWebSocketHandler:
+
+* Responsável por gerenciar conexões WebSocket e enviar dados para os clientes.
 
 Código Inicial:
-
-java
-Copy
+```java
 @Component
 public class GpsWebSocketHandler extends TextWebSocketHandler {
 
@@ -118,14 +115,13 @@ public class GpsWebSocketHandler extends TextWebSocketHandler {
         }
     }
 }
-Configuração do WebSocket:
+```
+2. Configuração do WebSocket:
 
-Registra o GpsWebSocketHandler e define o endpoint do WebSocket.
+* Registra o GpsWebSocketHandler e define o endpoint do WebSocket.
 
 Código:
-
-java
-Copy
+```java
 @Configuration
 @EnableWebSocket
 public class WebSocketConfig implements WebSocketConfigurer {
@@ -138,25 +134,20 @@ public class WebSocketConfig implements WebSocketConfigurer {
         registry.addHandler(webSocketHandler, "/gps-updates").setAllowedOrigins("*");
     }
 }
-Passo 5: Refatoração para Melhorar o Formato dos Dados
-Problema Identificado:
+```
 
-Os dados retornados pelo WebSocket estavam no formato incorreto:
+### Passo 5: Refatoração para Melhorar o Formato dos Dados
+1. Problema Identificado:
+* Os dados retornados pelo WebSocket estavam no formato incorreto:
+* Latitude e longitude como strings com vírgulas.
+* Datas como arrays de números.
 
-Latitude e longitude como strings com vírgulas.
-
-Datas como arrays de números.
-
-Solução:
-
-Criamos a classe GpsDataDTO para representar os dados de forma estruturada.
-
-Configuramos o ObjectMapper para serializar as datas no formato ISO-8601.
+2. Solução:
+* Criamos a classe GpsDataDTO para representar os dados de forma estruturada.
+* Configuramos o ObjectMapper para serializar as datas no formato ISO-8601.
 
 Código Refatorado:
-
-java
-Copy
+```java
 public class GpsDataDTO {
 
     private String ordem;
@@ -170,16 +161,14 @@ public class GpsDataDTO {
 
     // Getters e Setters
 }
-Ajustes no GpsPollingService:
+```
 
-Convertemos os dados recebidos do endpoint de GPS para objetos GpsDataDTO.
-
-Adicionamos logs para verificar o formato dos dados antes de enviá-los via WebSocket.
+3. Ajustes no GpsPollingService:
+* Convertemos os dados recebidos do endpoint de GPS para objetos GpsDataDTO.
+* Adicionamos logs para verificar o formato dos dados antes de enviá-los via WebSocket.
 
 Código:
-
-java
-Copy
+```java
 private void processData(Map<String, GpsDataDTO> data) {
     if (data == null || data.isEmpty()) {
         System.out.println("Dados inválidos ou vazios recebidos.");
@@ -193,21 +182,19 @@ private void processData(Map<String, GpsDataDTO> data) {
     // Notificar clientes via WebSocket
     webSocketHandler.broadcastUpdate(data.values());
 }
-Passo 6: Testes e Validações
-Testes Manuais:
+```
 
-Usamos o WebSocket King e o Postman para testar a conexão WebSocket e verificar o formato dos dados.
+### Passo 6: Testes e Validações
+1. Testes Manuais:
+* Usamos o WebSocket King e o Postman para testar a conexão WebSocket e verificar o formato dos dados.
 
-Logs:
+2. Logs:
+* Adicionamos logs em pontos estratégicos para monitorar o fluxo de dados e identificar problemas.
 
-Adicionamos logs em pontos estratégicos para monitorar o fluxo de dados e identificar problemas.
+3. Resultados:
+* Os dados foram enviados no formato esperado:
 
-Resultados:
-
-Os dados foram enviados no formato esperado:
-
-json
-Copy
+```json
 [
     {
         "ordem": "C47991",
@@ -220,18 +207,17 @@ Copy
         "datahoraservidor": "2025-02-18T12:27:20"
     }
 ]
-Passo 7: Melhorias Futuras
-Paginação e Filtros:
+```
 
-Implementar endpoints RESTful para consultas paginadas e filtradas.
+### Passo 7: Melhorias Futuras
+1. Paginação e Filtros:
+* Implementar endpoints RESTful para consultas paginadas e filtradas.
 
-Segurança:
+2. Segurança:
+* Adicionar autenticação e autorização para proteger o WebSocket.
 
-Adicionar autenticação e autorização para proteger o WebSocket.
+3. Monitoramento:
+* Integrar com ferramentas como Prometheus e Grafana para monitoramento em tempo real.
 
-Monitoramento:
-
-Integrar com ferramentas como Prometheus e Grafana para monitoramento em tempo real.
-
-## Conclusão
+### Conclusão
 O Live Bus Tracking Service foi desenvolvido seguindo boas práticas de arquitetura de microserviços. A refatoração garantiu que os dados sejam enviados no formato ideal, facilitando o consumo pelos clientes.
